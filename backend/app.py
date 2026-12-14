@@ -1,7 +1,7 @@
 
 from flask import Flask, render_template, request, jsonify, url_for
 
-from qr_generator import generate_qr, validate_url
+from qr_generator import generate_qr, validate_url, check_website_availability
 
 app = Flask(
     __name__,
@@ -21,19 +21,24 @@ def generate():
 
     data = request.json.get("data", "").strip()
 
-    # Empty input check
     if not data:
         return jsonify({
             "error": "Please enter a URL"
         }), 400
 
-    # URL validation
+    # Step 1: URL format validation
     if not validate_url(data):
         return jsonify({
-            "error": "Invalid URL! Please enter a valid URL."
+            "error": "Invalid URL format!"
         }), 400
 
-    # Generate QR
+    # Step 2: Website availability check
+    if not check_website_availability(data):
+        return jsonify({
+            "error": "Website is unavailable!"
+        }), 400
+
+    # Step 3: Generate QR
     filename = generate_qr(data)
 
     image_url = url_for(
@@ -45,8 +50,6 @@ def generate():
         "message": "QR Generated Successfully!",
         "image_url": image_url
     })
-
-
 
 if __name__ == "__main__":
     app.run(debug=True)

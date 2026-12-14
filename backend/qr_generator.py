@@ -3,6 +3,7 @@ import qrcode
 from pathlib import Path
 from urllib.parse import urlparse
 import re
+import requests
 
 
 def validate_url(url):
@@ -19,6 +20,23 @@ def validate_url(url):
         return False
 
     return True
+
+
+def check_website_availability(url):
+
+    try:
+        response = requests.get(
+            url,
+            timeout=10
+        )
+
+        if response.status_code < 400:
+            return True
+
+        return False
+
+    except requests.RequestException:
+        return False
 
 def create_filename(data):
 
@@ -58,3 +76,13 @@ def generate_qr(data):
     qr.save(file_path)
 
     return filename
+
+if __name__ == "__main__":
+    
+    print(check_website_availability(
+        "https://google.com"
+    ))
+
+    print(check_website_availability(
+        "https://nahihai123456.com"
+    ))

@@ -5,6 +5,21 @@ from urllib.parse import urlparse
 import re
 
 
+def validate_url(url):
+
+    parsed_url = urlparse(url)
+
+    if parsed_url.scheme not in ["http", "https"]:
+        return False
+
+    if not parsed_url.netloc:
+        return False
+
+    if "." not in parsed_url.netloc:
+        return False
+
+    return True
+
 def create_filename(data):
 
     parsed_url = urlparse(data)
